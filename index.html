@@ -3,10 +3,11 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>ГЕОРГИЙ АРАЛОВ — Архитектурное портфолио (Выпуск 2026)</title>
+<title>ГЕОРГИЙ АРАЛОВ — Архитектурное портфолио A3 (Выпуск 2026)</title>
 <style>
   :root {
     --paper: #F7F3E8;
+    --paper-shade: #EAE3D2;
     --ink: #111111;
     --red: #C82828;
     --blue: #1B365D;
@@ -23,198 +24,249 @@
     align-items: center;
     justify-content: center;
     overflow: hidden;
-    perspective: 2400px;
+    perspective: 2800px;
   }
 
-  /* STAGE: FOLDED BROADSHEET ON TABLE */
+  /* STAGE: A3 LANDSCAPE PROPORTION (1120 x 792 px ~ 1.414:1) */
   .stage {
-    width: 100%;
-    max-width: 960px;
-    padding: 20px;
-    transition: opacity 0.6s ease, transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+    width: 96vw;
+    max-width: 1120px;
+    aspect-ratio: 1.414 / 1;
+    max-height: 88vh;
+    position: relative;
+    transition: opacity 0.6s ease, transform 0.9s cubic-bezier(0.22, 1, 0.36, 1);
     z-index: 10;
+    cursor: pointer;
+    /* Initially centered in folded state (1/4 area: top-left quadrant) */
+    transform: translate(25%, 25%) scale(0.95);
+  }
+  .stage.step1 {
+    /* Unfolded vertically (left half of A3 visible) */
+    transform: translate(25%, 0%) scale(0.98);
+  }
+  .stage.step2 {
+    /* Fully unfolded A3 landscape sheet */
+    transform: translate(0%, 0%) scale(1);
   }
   .stage.hidden {
     opacity: 0;
     pointer-events: none;
-    transform: scale(1.06);
+    transform: translate(0%, 0%) scale(1.05);
   }
 
-  /* BROADSHEET CONTAINER (FULL SHEET HEIGHT = 640px, FOLDED = 320px) */
-  .broadsheet {
+  .a3-sheet {
     position: relative;
     width: 100%;
-    height: 640px;
-    cursor: pointer;
+    height: 100%;
     transform-style: preserve-3d;
-    transition: transform 0.4s ease;
-  }
-  .broadsheet:not(.unfolded):hover {
-    transform: translateY(-4px) rotateX(4deg);
   }
 
-  /* TOP HALF (ALWAYS VISIBLE HEADER HALF) */
-  .sheet-top {
+  /* LEFT HALF OF A3 (CONTAINS TOP-LEFT & BOTTOM-LEFT QUADRANTS) */
+  .half-left {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 50%;
+    height: 100%;
+    transform-style: preserve-3d;
+    z-index: 6;
+  }
+
+  /* Q1: TOP-LEFT QUADRANT (ALWAYS VISIBLE INITIALLY — FOLDED NEWSPAPER COVER) */
+  .quad-tl {
     position: relative;
     width: 100%;
-    height: 320px;
+    height: 50%;
     background: var(--paper);
     border: 2px solid var(--ink);
+    border-right: 1.5px dashed #555;
     border-bottom: 1.5px dashed #555;
-    padding: 22px 26px;
-    box-shadow: 0 25px 55px rgba(0,0,0,0.75);
-    z-index: 5;
+    padding: 18px 20px;
     display: flex;
     flex-direction: column;
     justify-content: space-between;
-    background-image: linear-gradient(to bottom, rgba(0,0,0,0.02) 0%, rgba(0,0,0,0) 88%, rgba(0,0,0,0.12) 100%);
+    box-shadow: 0 25px 60px rgba(0,0,0,0.8);
+    z-index: 10;
+    background-image: linear-gradient(135deg, rgba(255,255,255,0.25) 0%, rgba(0,0,0,0.06) 100%);
   }
 
-  /* BOTTOM HALF (UNFOLDS DOWNWARD FROM HORIZONTAL CREASE) */
-  .sheet-bottom-wrapper {
+  /* Q2: BOTTOM-LEFT QUADRANT (STAGE 1 UNFOLD: TOP-TO-BOTTOM) */
+  .quad-bl-wrapper {
     position: relative;
     width: 100%;
-    height: 320px;
+    height: 50%;
     transform-origin: top center;
     transform-style: preserve-3d;
-    transform: rotateX(178deg);
-    transition: transform 1.15s cubic-bezier(0.34, 1.36, 0.64, 1);
-    z-index: 4;
+    transform: rotateX(179deg);
+    transition: transform 0.9s cubic-bezier(0.34, 1.32, 0.64, 1);
+    z-index: 9;
   }
-  .broadsheet.unfolded .sheet-bottom-wrapper {
+  .stage.step1 .quad-bl-wrapper,
+  .stage.step2 .quad-bl-wrapper {
     transform: rotateX(0deg);
   }
-
-  /* INSIDE OF BOTTOM HALF (REVEALED WHEN UNFOLDED) */
-  .sheet-bottom-inside {
+  .quad-bl-inside {
     position: absolute;
     inset: 0;
     background: var(--paper);
     border: 2px solid var(--ink);
     border-top: none;
-    padding: 22px 26px;
+    border-right: 1.5px dashed #555;
+    padding: 18px 20px;
     backface-visibility: hidden;
     display: flex;
     flex-direction: column;
     justify-content: space-between;
-    box-shadow: 0 30px 60px rgba(0,0,0,0.7);
-    background-image: linear-gradient(to top, rgba(0,0,0,0.03) 0%, rgba(0,0,0,0) 88%, rgba(0,0,0,0.14) 100%);
+    box-shadow: 0 25px 55px rgba(0,0,0,0.75);
+    background-image: linear-gradient(to bottom, rgba(0,0,0,0.09) 0%, rgba(0,0,0,0) 18%);
   }
-
-  /* BACK OF FOLDED SHEET (HIDDEN UNDER TOP HALF WHEN FOLDED) */
-  .sheet-bottom-back {
+  .quad-bl-back {
     position: absolute;
     inset: 0;
-    background: #EAE4D3;
+    background: var(--paper-shade);
     border: 2px solid var(--ink);
     backface-visibility: hidden;
     transform: rotateX(180deg);
   }
 
-  /* TYPOGRAPHY & GRID INSIDE BROADSHEET */
+  /* RIGHT HALF OF A3 (STAGE 2 UNFOLD: LEFT-TO-RIGHT FULL SPREAD) */
+  .half-right-wrapper {
+    position: absolute;
+    top: 0;
+    left: 50%;
+    width: 50%;
+    height: 100%;
+    transform-origin: left center;
+    transform-style: preserve-3d;
+    transform: rotateY(-179deg);
+    transition: transform 1.05s cubic-bezier(0.34, 1.28, 0.64, 1);
+    z-index: 5;
+  }
+  .stage.step2 .half-right-wrapper {
+    transform: rotateY(0deg);
+  }
+  .half-right-inside {
+    position: absolute;
+    inset: 0;
+    background: var(--paper);
+    border: 2px solid var(--ink);
+    border-left: none;
+    padding: 20px 24px;
+    backface-visibility: hidden;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    box-shadow: 20px 25px 60px rgba(0,0,0,0.75);
+    background-image: linear-gradient(to right, rgba(0,0,0,0.12) 0%, rgba(0,0,0,0) 10%);
+  }
+  .half-right-back {
+    position: absolute;
+    inset: 0;
+    background: var(--paper-shade);
+    border: 2px solid var(--ink);
+    backface-visibility: hidden;
+    transform: rotateY(180deg);
+  }
+
+  /* TYPOGRAPHY & MODULES */
   .meta-line {
     border-bottom: 2px solid var(--ink);
-    padding-bottom: 6px;
-    font-size: 11px;
+    padding-bottom: 5px;
+    font-size: 10px;
     font-weight: 800;
-    letter-spacing: 0.08em;
+    letter-spacing: 0.07em;
     text-transform: uppercase;
     display: flex;
     justify-content: space-between;
-  }
-
-  .top-grid {
-    display: grid;
-    grid-template-columns: 1.1fr 1fr;
-    gap: 18px;
-    margin-top: 14px;
-    flex-grow: 1;
   }
 
   .red-banner {
     background: var(--red);
     color: #fff;
     border: 2px solid var(--ink);
-    padding: 18px 20px;
+    padding: 14px 16px;
+    margin-top: 10px;
+    flex-grow: 1;
     display: flex;
     flex-direction: column;
     justify-content: space-between;
   }
   .red-banner h1 {
-    font-size: 40px;
+    font-size: clamp(24px, 3.2vw, 38px);
     font-weight: 900;
     line-height: 0.94;
     text-transform: uppercase;
     letter-spacing: -0.02em;
   }
   .sub-role {
-    padding-top: 8px;
+    padding-top: 6px;
     border-top: 1px solid rgba(255,255,255,0.45);
-    font-size: 12px;
+    font-size: 11px;
     font-weight: 700;
   }
 
-  .hero-summary {
-    background: var(--blue);
-    color: #fff;
-    border: 2px solid var(--ink);
-    padding: 16px 18px;
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-  }
-
-  .fold-prompt {
-    margin-top: 12px;
+  .fold-hint {
+    margin-top: 10px;
     background: var(--ochre);
     color: var(--ink);
     border: 2px solid var(--ink);
-    padding: 8px 14px;
-    font-size: 12px;
+    padding: 7px 10px;
+    font-size: 10px;
     font-weight: 900;
     text-transform: uppercase;
-    letter-spacing: 0.04em;
     display: flex;
     justify-content: space-between;
     align-items: center;
     transition: opacity 0.3s ease;
   }
-  .broadsheet.unfolded .fold-prompt {
+  .stage.step1 .fold-hint,
+  .stage.step2 .fold-hint {
     opacity: 0;
   }
 
-  .bottom-grid {
-    display: grid;
-    grid-template-columns: 1.2fr 0.8fr;
-    gap: 18px;
-    flex-grow: 1;
-  }
   .toc-box {
     border: 2px solid var(--ink);
     background: #FDFBF7;
-    padding: 14px 16px;
-  }
-  .toc-item {
-    border-bottom: 1px solid #CCC;
-    padding: 5px 0;
-    font-size: 12px;
-    display: flex;
-    justify-content: space-between;
-  }
-  .toc-item:last-child { border-bottom: none; }
-  .toc-num { font-weight: 900; color: var(--red); margin-right: 6px; }
-
-  .kpi-panel {
-    border: 2px solid var(--ink);
-    background: var(--ink);
-    color: #fff;
-    padding: 16px;
+    padding: 12px 14px;
+    flex-grow: 1;
     display: flex;
     flex-direction: column;
     justify-content: space-between;
   }
+  .toc-item {
+    border-bottom: 1px solid #D0CCC0;
+    padding: 4px 0;
+    font-size: 11px;
+    display: flex;
+    justify-content: space-between;
+  }
+  .toc-item:last-child { border-bottom: none; }
+  .toc-num { font-weight: 900; color: var(--red); margin-right: 5px; }
 
-  /* FULLSCREEN PDF READER VIEW */
+  .hero-a3-card {
+    border: 2px solid var(--ink);
+    background: var(--blue);
+    color: #fff;
+    padding: 20px;
+    flex-grow: 1;
+    margin: 12px 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .kpi-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin-top: 12px;
+  }
+  .kpi-cell {
+    background: var(--ink);
+    border: 1.5px solid #fff;
+    padding: 10px;
+  }
+
+  /* FULLSCREEN A3 PDF VIEWER */
   .pdf-viewer {
     position: fixed;
     inset: 0;
@@ -224,14 +276,14 @@
     opacity: 0;
     pointer-events: none;
     transition: opacity 0.6s ease;
-    z-index: 20;
+    z-index: 30;
   }
   .pdf-viewer.active {
     opacity: 1;
     pointer-events: auto;
   }
   .topbar {
-    height: 54px;
+    height: 52px;
     background: var(--paper);
     border-bottom: 2px solid var(--ink);
     padding: 0 20px;
@@ -241,14 +293,13 @@
   }
   .topbar-title {
     font-weight: 900;
-    font-size: 14px;
+    font-size: 13px;
     text-transform: uppercase;
-    letter-spacing: 0.03em;
   }
   .btn-group { display: flex; gap: 10px; }
   .btn {
-    padding: 8px 16px;
-    font-size: 12px;
+    padding: 7px 14px;
+    font-size: 11px;
     font-weight: 800;
     text-transform: uppercase;
     text-decoration: none;
@@ -260,92 +311,104 @@
   .btn-fold:hover { background: var(--ochre); }
   .btn-dl { background: var(--red); color: #fff; }
   .btn-dl:hover { background: #a31f1f; }
-
   .pdf-frame {
     width: 100%;
     flex-grow: 1;
     border: none;
   }
-
-  @media (max-width: 768px) {
-    .broadsheet { height: 560px; }
-    .sheet-top, .sheet-bottom-wrapper { height: 280px; }
-    .red-banner h1 { font-size: 26px; }
-    .top-grid, .bottom-grid { grid-template-columns: 1fr; gap: 10px; }
-  }
 </style>
 </head>
 <body>
 
-  <!-- STAGE 1: FOLDED NEWSPAPER THAT UNFOLDS DOWNWARD -->
-  <div class="stage" id="stage" style="transform: translateY(140px);">
-    <div class="broadsheet" id="broadsheet" onclick="unfoldNewspaper()">
-      
-      <!-- TOP HALF (VISIBLE WHEN FOLDED) -->
-      <div class="sheet-top">
-        <div class="meta-line">
-          <span>АРХИТЕКТУРНОЕ ИЗДАНИЕ // ВЫПУСК № 01 (2026)</span>
-          <span>МОСКВА • ФОРМАТ A3</span>
-        </div>
+  <!-- A3 LANDSCAPE NEWSPAPER WITH 2-STAGE CINEMATIC UNFOLD -->
+  <div class="stage" id="stage" onclick="cinematicUnfold()">
+    <div class="a3-sheet">
 
-        <div class="top-grid">
+      <!-- LEFT HALF OF A3 SHEET -->
+      <div class="half-left">
+        
+        <!-- QUADRANT 1: TOP-LEFT (INITIAL FOLDED PACKET) -->
+        <div class="quad-tl">
+          <div class="meta-line">
+            <span>АРХИТЕКТУРНАЯ ГАЗЕТА // № 01</span>
+            <span>A3 • 420×297 ММ</span>
+          </div>
+
           <div class="red-banner">
-            <div style="font-size: 10px; font-weight: 800; letter-spacing: 0.08em;">PORTFOLIO // 2017–2026</div>
+            <div style="font-size: 9px; font-weight: 800; letter-spacing: 0.08em;">PORTFOLIO // 2017–2026</div>
             <h1>ГЕОРГИЙ<br>АРАЛОВ</h1>
             <div class="sub-role">Архитектор • Градостроитель • BIM</div>
           </div>
 
-          <div class="hero-summary">
-            <div>
-              <span style="background: var(--ochre); color: var(--ink); font-size: 10px; font-weight: 900; padding: 2px 7px; text-transform: uppercase;">ГЛАВНЫЙ ПРОЕКТ</span>
-              <div style="font-size: 19px; font-weight: 900; line-height: 1.1; text-transform: uppercase; margin-top: 8px;">КРТ-55 Д. ШУЛЬГИНО (8,25 ГА)</div>
-              <p style="font-size: 12px; line-height: 1.35; margin-top: 6px; color: #E2E8F0;">
-                Градостроительная концепция, внесение изменений в Генплан и ПЗЗ, утверждённый ППТ и ПМТ.
-              </p>
-            </div>
-            <div style="font-size: 11px; font-weight: 700; color: var(--ochre); border-top: 1px solid rgba(255,255,255,0.25); padding-top: 6px;">
-              ГБУ «Ритуал» • ГБУ «ГлавАПУ» • МАрхИ
-            </div>
+          <div class="fold-hint">
+            <span>&#9660; СЛОЖЕНО ВЧЕТВЕРО (A3)</span>
+            <span>КЛИКНИТЕ, ЧТОБЫ РАЗВЕРНУТЬ &#9654;</span>
           </div>
         </div>
 
-        <div class="fold-prompt">
-          <span>&#9660; ЛИНИЯ СГИБА ГАЗЕТЫ</span>
-          <span>НАЖМИТЕ, ЧТОБЫ РАЗВЕРНУТЬ ПОЛОСУ &#9660;</span>
-        </div>
-      </div>
-
-      <!-- BOTTOM HALF (UNFOLDS DOWNWARD) -->
-      <div class="sheet-bottom-wrapper">
-        <div class="sheet-bottom-back"></div>
-        <div class="sheet-bottom-inside">
-          <div class="bottom-grid">
+        <!-- QUADRANT 2: BOTTOM-LEFT (UNFOLDS DOWNWARD IN STAGE 1) -->
+        <div class="quad-bl-wrapper">
+          <div class="quad-bl-back"></div>
+          <div class="quad-bl-inside">
             <div class="toc-box">
-              <div style="font-weight: 900; font-size: 12px; text-transform: uppercase; margin-bottom: 6px;">СОДЕРЖАНИЕ ВЫПУСКА (13 ЛИСТОВ A3)</div>
-              <div class="toc-item"><span><span class="toc-num">00</span>Досье и опыт работы (ГБУ «Ритуал», ГлавАПУ)</span><b>02</b></div>
-              <div class="toc-item"><span><span class="toc-num">01</span>КРТ-55 д. Шульгино (Генплан, ТЭП, транспорт)</span><b>03–04</b></div>
+              <div style="font-weight: 900; font-size: 11px; text-transform: uppercase; border-bottom: 1.5px solid var(--ink); padding-bottom: 4px; margin-bottom: 4px;">
+                СОДЕРЖАНИЕ ВЫПУСКА (13 ЛИСТОВ A3)
+              </div>
+              <div class="toc-item"><span><span class="toc-num">00</span>Досье (ГБУ «Ритуал», ГлавАПУ, МАрхИ)</span><b>02</b></div>
+              <div class="toc-item"><span><span class="toc-num">01</span>КРТ-55 д. Шульгино (8,25 га, ППТ/ПМТ)</span><b>03–04</b></div>
               <div class="toc-item"><span><span class="toc-num">02</span>КРЦ в г. Геленджик (Revit BIM)</span><b>05</b></div>
               <div class="toc-item"><span><span class="toc-num">03</span>Сервисный центр ВТРК «Эльбрус»</span><b>06</b></div>
-              <div class="toc-item"><span><span class="toc-num">04–05</span>Фасады Театра Сатиры и М. Бронной</span><b>07–08</b></div>
-              <div class="toc-item"><span><span class="toc-num">06–08</span>Конкурсы и академическая школа МАрхИ</span><b>09–13</b></div>
+              <div class="toc-item"><span><span class="toc-num">04–05</span>Театр Сатиры и М. Бронная, 12</span><b>07–08</b></div>
+              <div class="toc-item"><span><span class="toc-num">06–08</span>Конкурсы и рисунок МАрхИ</span><b>09–13</b></div>
+            </div>
+            <div style="font-size: 10px; font-weight: 800; padding-top: 8px; display: flex; justify-content: space-between;">
+              <span>+7 (916) 529-55-99</span>
+              <span>GEORGYMARHI@GMAIL.COM</span>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- RIGHT HALF OF A3 SHEET (UNFOLDS TO THE RIGHT IN STAGE 2) -->
+      <div class="half-right-wrapper">
+        <div class="half-right-back"></div>
+        <div class="half-right-inside">
+          <div class="meta-line">
+            <span>РАЗВОРОТ ПЕРВОЙ ПОЛОСЫ // ФОРМАТ A3 АЛЬБОМНЫЙ</span>
+            <span>МОСКВА • 2026</span>
+          </div>
+
+          <div class="hero-a3-card">
+            <div>
+              <span style="background: var(--ochre); color: var(--ink); font-size: 10px; font-weight: 900; padding: 3px 8px; text-transform: uppercase;">ГЛАВНЫЙ ПРОЕКТ ВЫПУСКА</span>
+              <div style="font-size: clamp(20px, 2.5vw, 30px); font-weight: 900; line-height: 1.05; text-transform: uppercase; margin-top: 10px;">
+                КОМПЛЕКСНОЕ РАЗВИТИЕ ТЕРРИТОРИИ КРТ-55 (Д. ШУЛЬГИНО)
+              </div>
+              <p style="font-size: 12px; line-height: 1.4; margin-top: 10px; color: #E2E8F0;">
+                Разработка градостроительной концепции, внесение изменений в Генеральный план и ПЗЗ, разработка и утверждение ППТ и ПМТ, получение ГПЗУ и формирование архитектурно-планировочных решений малоэтажного жилого квартала.
+              </p>
             </div>
 
-            <div class="kpi-panel">
-              <div>
-                <div style="font-size: 10px; font-weight: 800; color: var(--ochre); text-transform: uppercase;">ПОКАЗАТЕЛИ ВЫПУСКА</div>
-                <div style="font-size: 28px; font-weight: 900; margin-top: 6px;">13 ЛИСТОВ</div>
-                <div style="font-size: 12px; color: #CCC; margin-top: 2px;">Альбомный формат A3</div>
+            <div class="kpi-row">
+              <div class="kpi-cell">
+                <div style="font-size: 18px; font-weight: 900; color: var(--ochre);">8,25 ГА</div>
+                <div style="font-size: 10px; color: #DDD;">Площадь территории</div>
               </div>
-              <div style="background: var(--red); color: #fff; padding: 10px; font-size: 11px; font-weight: 900; text-transform: uppercase; text-align: center;">
-                ОТКРЫТИЕ ПОЛНОЙ ВЕРСИИ PDF...
+              <div class="kpi-cell">
+                <div style="font-size: 18px; font-weight: 900; color: var(--ochre);">51 206 М²</div>
+                <div style="font-size: 10px; color: #DDD;">Площадь квартир</div>
+              </div>
+              <div class="kpi-cell">
+                <div style="font-size: 18px; font-weight: 900; color: var(--ochre);">13 ЛИСТОВ</div>
+                <div style="font-size: 10px; color: #DDD;">Формат A3 (420×297)</div>
               </div>
             </div>
           </div>
 
-          <div style="font-size: 11px; font-weight: 800; border-top: 2px solid var(--ink); padding-top: 8px; margin-top: 12px; display: flex; justify-content: space-between;">
-            <span>ТЕЛ.: +7 (916) 529-55-99</span>
-            <span>EMAIL: GEORGYMARHI@GMAIL.COM</span>
-            <span>МОСКВА • 2026</span>
+          <div style="background: var(--red); color: #fff; border: 2px solid var(--ink); padding: 10px 14px; font-size: 11px; font-weight: 900; text-transform: uppercase; display: flex; justify-content: space-between;">
+            <span>ПОЛНЫЙ РАЗВОРОТ A3 ОТКРЫТ</span>
+            <span>ПЕРЕХОД В ИНТЕРАКТИВНЫЙ PDF...</span>
           </div>
         </div>
       </div>
@@ -353,12 +416,12 @@
     </div>
   </div>
 
-  <!-- STAGE 2: FULLSCREEN PDF VIEWER -->
+  <!-- FULLSCREEN A3 PDF READER -->
   <div class="pdf-viewer" id="pdfViewer">
     <div class="topbar">
-      <div class="topbar-title">ГЕОРГИЙ АРАЛОВ // АРХИТЕКТУРНОЕ ПОРТФОЛИО (A3)</div>
+      <div class="topbar-title">ГЕОРГИЙ АРАЛОВ // АРХИТЕКТУРНОЕ ПОРТФОЛИО (ФОРМАТ A3 • 420×297 ММ)</div>
       <div class="btn-group">
-        <button class="btn btn-fold" onclick="foldNewspaper()">&#8617; Свернуть газету</button>
+        <button class="btn btn-fold" onclick="refoldNewspaper()">&#8617; Свернуть газету вчетверо</button>
         <a class="btn btn-dl" href="portfolio.pdf" download="Aralov_Portfolio_2026_A3.pdf">&#11015; Скачать PDF (A3)</a>
       </div>
     </div>
@@ -366,30 +429,32 @@
   </div>
 
 <script>
-  let isOpening = false;
+  let isAnimating = false;
 
-  function unfoldNewspaper() {
-    if (isOpening) return;
-    isOpening = true;
+  function cinematicUnfold() {
+    if (isAnimating) return;
+    isAnimating = true;
 
-    const sheet = document.getElementById('broadsheet');
     const stage = document.getElementById('stage');
     const viewer = document.getElementById('pdfViewer');
 
-    // Центрируем газету на экране и разворачиваем нижнюю половину по горизонтальному сгибу
-    stage.style.transform = 'translateY(0px)';
-    sheet.classList.add('unfolded');
+    // ЗАХОД 1 (0 мс): Газета раскладывается сверху вниз по горизонтальному сгибу
+    stage.classList.add('step1');
 
-    // После полного разворота газетного листа открываем PDF
+    // ЗАХОД 2 (850 мс): Развёрнутая по вертикали газета раскрывается слева направо в полный лист A3
+    setTimeout(() => {
+      stage.classList.add('step2');
+    }, 850);
+
+    // ФИНАЛ (2100 мс): Плавный переход в полноэкранный просмотрщик A3 PDF
     setTimeout(() => {
       stage.classList.add('hidden');
       viewer.classList.add('active');
-      isOpening = false;
-    }, 1500);
+      isAnimating = false;
+    }, 2150);
   }
 
-  function foldNewspaper() {
-    const sheet = document.getElementById('broadsheet');
+  function refoldNewspaper() {
     const stage = document.getElementById('stage');
     const viewer = document.getElementById('pdfViewer');
 
@@ -397,9 +462,12 @@
     stage.classList.remove('hidden');
 
     setTimeout(() => {
-      sheet.classList.remove('unfolded');
-      stage.style.transform = 'translateY(140px)';
+      stage.classList.remove('step2');
     }, 200);
+
+    setTimeout(() => {
+      stage.classList.remove('step1');
+    }, 750);
   }
 </script>
 
